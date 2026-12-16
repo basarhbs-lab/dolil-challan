@@ -21,8 +21,9 @@
 const $=id=>document.getElementById(id);
 const HISTORY_KEY='dolil_challan_history_v1';
 function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
-function renderHistory(){const items=getHistory();$('history').innerHTML=items.length?items.map(x=>`<div class="line" style="align-items:center;gap:8px;padding:7px 0"><span style="flex:1"><b>${x.date}</b><br><span class="muted">মূল্য ${money(x.value)} · ${x.area} শতক · মোট ${money(x.total)}</span></span><span style="display:flex;gap:5px"><button style="padding:6px 8px;border:0;border-radius:6px;background:#183f5a;color:white" onclick="viewHistory('${x.id}')">দেখুন</button><button style="padding:6px 8px;border:0;border-radius:6px;background:#f2e5e5;color:#812626" onclick="deleteHistory('${x.id}')">মুছুন</button></span></div>`).join(''):'এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।'}
-function calculateAndSave(){calculate();if(!$('output').querySelector('.total'))return;const items=getHistory();const totalText=$('output').querySelector('.total span:last-child')?.innerText||'';const item={id:Date.now().toString(),date:new Date().toLocaleString('bn-BD'),value:num('value'),area:num('area'),total:totalText.replace(/[^০-৯0-9]/g,''),html:$('output').innerHTML};items.unshift(item);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));renderHistory();alert('হিসাবটি ইতিহাসে সংরক্ষণ হয়েছে।')}catch(e){alert('ফোনে সংরক্ষণের জায়গা পূর্ণ। পুরোনো কিছু হিসাব মুছে আবার চেষ্টা করুন।')}}
+function dateLabels(d=new Date()){const en=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'long',year:'numeric'}).format(d);let bn;try{bn=new Intl.DateTimeFormat('bn-BD-u-ca-beng',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){bn=new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric'}).format(d)}return {en,bn}}
+function renderHistory(){const items=getHistory();$('history').innerHTML=items.length?items.map(x=>{const total=Number(x.total);const totalLabel=Number.isFinite(total)&&total>0?money(total):'আগের হিসাব—মোট পুনরায় সংরক্ষণ করুন';return `<div class="line" style="align-items:center;gap:8px;padding:7px 0"><span style="flex:1"><b>English: ${x.dateEn||'তারিখ নেই'}</b><br><span class="muted">বাংলা: ${x.dateBn||'পুরোনো রেকর্ড'}<br>মূল্য ${money(x.value)} · ${bn(x.area)} শতক · মোট ${totalLabel}</span></span><span style="display:flex;gap:5px"><button style="padding:6px 8px;border:0;border-radius:6px;background:#183f5a;color:white" onclick="viewHistory('${x.id}')">দেখুন</button><button style="padding:6px 8px;border:0;border-radius:6px;background:#f2e5e5;color:#812626" onclick="deleteHistory('${x.id}')">মুছুন</button></span></div>`}).join(''):'এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।'}
+function calculateAndSave(){calculate();if(!$('output').querySelector('.total'))return;const items=getHistory();const dates=dateLabels();const grand=Number(window.lastGrandTotal);if(!Number.isFinite(grand)){alert('হিসাবের মোট টাকা পাওয়া যায়নি। আবার হিসাব করুন।');return}const item={id:Date.now().toString(),dateEn:dates.en,dateBn:dates.bn,value:num('value'),area:num('area'),total:grand,html:$('output').innerHTML};items.unshift(item);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));renderHistory();alert('হিসাবটি ইতিহাসে সংরক্ষণ হয়েছে।')}catch(e){alert('ফোনে সংরক্ষণের জায়গা পূর্ণ। পুরোনো কিছু হিসাব মুছে আবার চেষ্টা করুন।')}}
 function viewHistory(id){const x=getHistory().find(i=>i.id===id);if(x){$('output').innerHTML=x.html;window.scrollTo({top:$('output').offsetTop,behavior:'smooth'});}}
 function deleteHistory(id){if(!confirm('এই হিসাবটি ইতিহাস থেকে মুছে ফেলবেন?'))return;localStorage.setItem(HISTORY_KEY,JSON.stringify(getHistory().filter(x=>x.id!==id)));renderHistory();}
 const bn=n=>Math.round(n).toLocaleString('bn-BD');
@@ -38,7 +39,9 @@ function calculate(){
  const poTotal=po.reduce((x,y)=>x+y,0),charges=po.reduce((x,y)=>x+bankCharge(y),0),withBank=poTotal+charges;
  const srcValue=v*.02,srcArea=a*500,source=Math.max(srcValue,srcArea),basis=srcValue>=srcArea?'মূল্য থেকে':'জমি থেকে';
  const grand=withBank+source;
- let html=`<h2>দলিল চালানের হিসাব</h2><div class="muted">জমির মূল্য: ${money(v)} &nbsp; | &nbsp; জমি: ${bn(a)} শতক</div><div class="section">সোনালী ব্যাংকের পে-অর্ডার</div>`;
+ window.lastGrandTotal=grand;
+ const dates=dateLabels();
+ let html=`<h2>দলিল চালানের হিসাব</h2><div class="muted">ইংরেজি তারিখ: ${dates.en} &nbsp; | &nbsp; বাংলা তারিখ: ${dates.bn}</div><div class="muted">জমির মূল্য: ${money(v)} &nbsp; | &nbsp; জমি: ${bn(a)} শতক</div><div class="section">সোনালী ব্যাংকের পে-অর্ডার</div>`;
  for(let i=0;i<po.length;i++){
    let calc=i===0?`${bn(v)} × ১.৫% − ২০০`:i===1?`${bn(v)} × ১% + ৩৮৮`:i===2?`${bn(v)} × ৩%`:`সর্বোচ্চ হিসাব`;
    html+=row(labels[i],calc,po[i]);
@@ -56,4 +59,5 @@ function calculate(){
 function resetAll(){$('value').value='';$('area').value='';$('municipal').checked=false;$('bankType').value='ব্যাংক কমিশন';$('output').innerHTML='<div class="muted">জমির মূল্য ও শতক লিখে “হিসাব করুন” চাপুন।</div>'}
 function copyResult(){const t=$('output').innerText;navigator.clipboard?.writeText(t).then(()=>alert('হিসাব কপি হয়েছে।')).catch(()=>alert('কপি করা যায়নি।'))}
 renderHistory();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>
