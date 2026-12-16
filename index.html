@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>দলিল চালানের হিসাব</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#17212b;font-family:system-ui,'Noto Sans Bengali',sans-serif;font-size:14px}.wrap{max-width:620px;margin:auto;padding:12px}.panel{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:12px;margin-bottom:10px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:8px 0}label{display:block;font-weight:600;margin:8px 0 4px}input,select{width:100%;padding:10px;border:1px solid #c8d0d8;border-radius:7px;font-size:16px;background:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.checks{display:flex;gap:16px;flex-wrap:wrap;margin-top:9px}.checks label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}.checks input{width:auto}.result{font-size:13px;line-height:1.65}.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #d7dde3;padding:3px 0}.line span:last-child{text-align:right;font-weight:700;white-space:nowrap}.muted{color:#596775;font-size:12px}.section{font-weight:700;margin:10px 0 3px}.total{font-size:18px;font-weight:800;border-top:2px solid #263746;margin-top:8px;padding-top:7px}.sub{font-size:15px;font-weight:800}.btns{display:flex;gap:8px;margin-top:10px}.btns button{flex:1;padding:10px;border:0;border-radius:7px;background:#183f5a;color:white;font-size:14px;font-weight:700}.btns button:last-child{background:#e7edf2;color:#17212b}.hidden{display:none}@media print{body{background:#fff}.wrap{padding:0}.panel{border:0;padding:0}.entry,.btns{display:none}.result{font-size:12px}}
+</style></head>
+<body><main class="wrap">
+<section class="panel entry">
+<h2>দলিল চালানের হিসাব</h2>
+<div class="grid"><div><label for="value">জমির মূল্য (টাকা)</label><input id="value" inputmode="decimal" placeholder="যেমন 500000"></div><div><label for="area">জমির পরিমাণ (শতক)</label><input id="area" inputmode="decimal" placeholder="যেমন 10"></div></div>
+<div class="checks"><label><input type="checkbox" id="municipal"> পৌরসভার জমি</label></div>
+<label for="bankType">ব্যাংক চার্জের নাম</label><select id="bankType"><option value="ব্যাংক কমিশন">ব্যাংক কমিশন</option><option value="ব্যাংক ফি">ব্যাংক ফি</option></select>
+<div class="btns"><button onclick="calculateAndSave()">হিসাব করুন ও সংরক্ষণ</button><button onclick="resetAll()">মুছুন</button></div>
+</section>
+<section class="panel"><h2>হিসাবের ইতিহাস</h2><div id="history" class="muted">এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।</div></section>
+<section class="panel" id="output"><div class="muted">জমির মূল্য ও শতক লিখে “হিসাব করুন” চাপুন।</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const HISTORY_KEY='dolil_challan_history_v1';
+function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
+function renderHistory(){const items=getHistory();$('history').innerHTML=items.length?items.map(x=>`<div class="line" style="align-items:center;gap:8px;padding:7px 0"><span style="flex:1"><b>${x.date}</b><br><span class="muted">মূল্য ${money(x.value)} · ${x.area} শতক · মোট ${money(x.total)}</span></span><span style="display:flex;gap:5px"><button style="padding:6px 8px;border:0;border-radius:6px;background:#183f5a;color:white" onclick="viewHistory('${x.id}')">দেখুন</button><button style="padding:6px 8px;border:0;border-radius:6px;background:#f2e5e5;color:#812626" onclick="deleteHistory('${x.id}')">মুছুন</button></span></div>`).join(''):'এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।'}
+function calculateAndSave(){calculate();if(!$('output').querySelector('.total'))return;const items=getHistory();const totalText=$('output').querySelector('.total span:last-child')?.innerText||'';const item={id:Date.now().toString(),date:new Date().toLocaleString('bn-BD'),value:num('value'),area:num('area'),total:totalText.replace(/[^০-৯0-9]/g,''),html:$('output').innerHTML};items.unshift(item);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items));renderHistory();alert('হিসাবটি ইতিহাসে সংরক্ষণ হয়েছে।')}catch(e){alert('ফোনে সংরক্ষণের জায়গা পূর্ণ। পুরোনো কিছু হিসাব মুছে আবার চেষ্টা করুন।')}}
+function viewHistory(id){const x=getHistory().find(i=>i.id===id);if(x){$('output').innerHTML=x.html;window.scrollTo({top:$('output').offsetTop,behavior:'smooth'});}}
+function deleteHistory(id){if(!confirm('এই হিসাবটি ইতিহাস থেকে মুছে ফেলবেন?'))return;localStorage.setItem(HISTORY_KEY,JSON.stringify(getHistory().filter(x=>x.id!==id)));renderHistory();}
+const bn=n=>Math.round(n).toLocaleString('bn-BD');
+const money=n=>'= '+bn(n)+'/-';
+const num=id=>Number(String($(id).value).replace(/,/g,''))||0;
+function bankCharge(n){return n<=1000?23:n<=100000?58:115}
+function row(name,calc,amount,cls=''){return `<div class="line ${cls}"><span>${name}${calc?` <span class="muted">(${calc})</span>`:''}</span><span>${money(amount)}</span></div>`}
+function calculate(){
+ const v=num('value'),a=num('area'); if(v<=0||a<=0){$('output').innerHTML='<div class="muted">সঠিক জমির মূল্য ও শতক লিখুন।</div>';return}
+ const stamp=Math.max(0,v*.015-200),reg=v*.01+388,local=v*.03;
+ const po=[stamp,reg,local]; const labels=['স্ট্যাম্প চার্জ ১.৫%','রেজিস্ট্রি ফিস ১%','স্থানীয় কর ৩%'];
+ if($('municipal').checked){const m=Math.max(v*.03,a*250000);po.push(m);labels.push('পৌরসভা কর (৩% / শতক × ২,৫০,০০০)')}
+ const poTotal=po.reduce((x,y)=>x+y,0),charges=po.reduce((x,y)=>x+bankCharge(y),0),withBank=poTotal+charges;
+ const srcValue=v*.02,srcArea=a*500,source=Math.max(srcValue,srcArea),basis=srcValue>=srcArea?'মূল্য থেকে':'জমি থেকে';
+ const grand=withBank+source;
+ let html=`<h2>দলিল চালানের হিসাব</h2><div class="muted">জমির মূল্য: ${money(v)} &nbsp; | &nbsp; জমি: ${bn(a)} শতক</div><div class="section">সোনালী ব্যাংকের পে-অর্ডার</div>`;
+ for(let i=0;i<po.length;i++){
+   let calc=i===0?`${bn(v)} × ১.৫% − ২০০`:i===1?`${bn(v)} × ১% + ৩৮৮`:i===2?`${bn(v)} × ৩%`:`সর্বোচ্চ হিসাব`;
+   html+=row(labels[i],calc,po[i]);
+ }
+ html+=row('পে-অর্ডার মূল টাকা','',poTotal,'sub');
+ html+=row($('bankType').value+' (প্রতি পে-অর্ডার)','',charges);
+ html+=row('ব্যাংক চার্জসহ পে-অর্ডার মোট','',withBank,'sub');
+ html+='<div class="section">এ-চালান উৎসকর</div>';
+ html+=row('জমির মূল্য থেকে ২%',`${bn(v)} × ২%`,srcValue);
+ html+=row('জমির পরিমাণ থেকে ৫০০',`${bn(a)} × ৫০০`,srcArea);
+ html+=row('গৃহীত: '+basis,'',source,'sub');
+ html+=`<div class="line total"><span>সর্বমোট</span><span>${money(grand)}</span></div><div class="muted" style="margin-top:7px">ব্যাংক চার্জ: প্রতিটি আলাদা পে-অর্ডারে প্রযোজ্য স্ল্যাব অনুযায়ী ২৩ / ৫৮ / ১১৫ টাকা।</div><div class="btns"><button onclick="window.print()">প্রিন্ট / PDF</button><button onclick="copyResult()">হিসাব কপি</button></div>`;
+ $('output').innerHTML=html;
+}
+function resetAll(){$('value').value='';$('area').value='';$('municipal').checked=false;$('bankType').value='ব্যাংক কমিশন';$('output').innerHTML='<div class="muted">জমির মূল্য ও শতক লিখে “হিসাব করুন” চাপুন।</div>'}
+function copyResult(){const t=$('output').innerText;navigator.clipboard?.writeText(t).then(()=>alert('হিসাব কপি হয়েছে।')).catch(()=>alert('কপি করা যায়নি।'))}
+renderHistory();
+</script></body></html>
