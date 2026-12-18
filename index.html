@@ -202,16 +202,29 @@ function englishDigits(value){
 }
 const num=id=>Number(englishDigits($(id).value))||0;
 
-// ইনপুট থেকে বের হলে বাংলা সংখ্যা ও হাজারের কমা দেখাবে।
-function formatNumberInput(id){
-  const el=$(id), raw=englishDigits(el.value);
-  if(!raw || raw==='.' || raw==='-') return;
+// টাইপ করার সঙ্গে সঙ্গে বাংলা সংখ্যা ও হাজারের কমা দেখাবে।
+function formatNumberInput(id, keepCaret=false){
+  const el=$(id), before=el.value, pos=el.selectionStart ?? before.length;
+  const digitsBefore=(before.slice(0,pos).match(/[0-9০-৯]/g)||[]).length;
+  let raw=englishDigits(before);
+  if(!raw || raw==='.' || raw==='-'){ if(!raw) el.value=''; return; }
+  const trailingDot=raw.endsWith('.');
   const value=Number(raw);
-  if(Number.isFinite(value)){
-    el.value=value.toLocaleString('bn-BD',{maximumFractionDigits:2});
+  if(!Number.isFinite(value)) return;
+  let formatted=value.toLocaleString('bn-BD',{maximumFractionDigits:2});
+  if(trailingDot) formatted+='.';
+  el.value=formatted;
+  if(keepCaret){
+    let seen=0, newPos=formatted.length;
+    for(let i=0;i<formatted.length;i++){
+      if(/[০-৯0-9]/.test(formatted[i])) seen++;
+      if(seen>=digitsBefore){newPos=i+1;break;}
+    }
+    el.setSelectionRange(newPos,newPos);
   }
 }
 ['value','area'].forEach(id=>{
+  $(id).addEventListener('input',()=>formatNumberInput(id,true));
   $(id).addEventListener('blur',()=>formatNumberInput(id));
 });
 function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
