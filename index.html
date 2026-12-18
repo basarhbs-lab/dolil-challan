@@ -193,32 +193,37 @@ function dateLabels(d=new Date()){const en=new Intl.DateTimeFormat('en-GB',{day:
 const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
 const money=n=>'= '+bn(n)+'/-';
 
-// বাংলা বা ইংরেজি সংখ্যা—দুই ধরনের ইনপুটই গ্রহণ করবে।
+// বাংলা ও ইংরেজি—দুই ধরনের সংখ্যা গ্রহণ করে সবসময় বাংলা কমাসহ দেখাবে।
 function englishDigits(value){
   return String(value)
-    .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+    .replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)))
     .replace(/[٬،,]/g,'')
-    .replace(/[^0-9.\\-]/g,'');
+    .replace(/[^0-9.]/g,'');
 }
 const num=id=>Number(englishDigits($(id).value))||0;
 
-// টাইপ করার সঙ্গে সঙ্গে বাংলা সংখ্যা ও হাজারের কমা দেখাবে।
+// টাইপ বা পেস্ট করার সঙ্গে সঙ্গেই বাংলা অঙ্ক ও হাজারের কমা।
 function formatNumberInput(id, keepCaret=false){
-  const el=$(id), before=el.value, pos=el.selectionStart ?? before.length;
+  const el=$(id), before=el.value;
+  const pos=el.selectionStart ?? before.length;
   const digitsBefore=(before.slice(0,pos).match(/[0-9০-৯]/g)||[]).length;
   let raw=englishDigits(before);
-  if(!raw || raw==='.' || raw==='-'){ if(!raw) el.value=''; return; }
-  const trailingDot=raw.endsWith('.');
-  const value=Number(raw);
-  if(!Number.isFinite(value)) return;
-  let formatted=value.toLocaleString('bn-BD',{maximumFractionDigits:2});
-  if(trailingDot) formatted+='.';
+  if(!raw){el.value='';return;}
+  const firstDot=raw.indexOf('.');
+  if(firstDot>=0) raw=raw.slice(0,firstDot+1)+raw.slice(firstDot+1).replace(/\./g,'');
+  let parts=raw.split('.');
+  let integer=parts[0].replace(/^0+(?=\d)/,'');
+  if(!integer) integer='0';
+  integer=integer.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  let formatted=integer+(parts.length>1?'.'+parts[1]:'');
+  formatted=formatted.replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
   el.value=formatted;
-  if(keepCaret){
-    let seen=0, newPos=formatted.length;
+  if(keepCaret && typeof el.setSelectionRange==='function'){
+    if(digitsBefore===0){el.setSelectionRange(0,0);return;}
+    let seen=0,newPos=formatted.length;
     for(let i=0;i<formatted.length;i++){
-      if(/[০-৯0-9]/.test(formatted[i])) seen++;
-      if(seen>=digitsBefore){newPos=i+1;break;}
+      if(/[০-৯]/.test(formatted[i])) seen++;
+      if(seen===digitsBefore){newPos=i+1;break;}
     }
     el.setSelectionRange(newPos,newPos);
   }
