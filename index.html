@@ -192,11 +192,34 @@ function showPage(id){['dashboard','calculator','historyPage','settingsPage','co
 function dateLabels(d=new Date()){const en=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'long',year:'numeric'}).format(d);let bn;try{bn=new Intl.DateTimeFormat('bn-BD-u-ca-beng',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){bn=new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric'}).format(d)}return {en,bn}}
 const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
 const money=n=>'= '+bn(n)+'/-';
-const num=id=>Number(String($(id).value).replace(/,/g,''))||0;
+
+// বাংলা বা ইংরেজি সংখ্যা—দুই ধরনের ইনপুটই গ্রহণ করবে।
+function englishDigits(value){
+  return String(value)
+    .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+    .replace(/[٬،,]/g,'')
+    .replace(/[^0-9.\\-]/g,'');
+}
+const num=id=>Number(englishDigits($(id).value))||0;
+
+// ইনপুট থেকে বের হলে বাংলা সংখ্যা ও হাজারের কমা দেখাবে।
+function formatNumberInput(id){
+  const el=$(id), raw=englishDigits(el.value);
+  if(!raw || raw==='.' || raw==='-') return;
+  const value=Number(raw);
+  if(Number.isFinite(value)){
+    el.value=value.toLocaleString('bn-BD',{maximumFractionDigits:2});
+  }
+}
+['value','area'].forEach(id=>{
+  $(id).addEventListener('blur',()=>formatNumberInput(id));
+});
 function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
 function renderHistory(){const items=getHistory();$('history').innerHTML=items.length?items.map(x=>{const t=Number(x.total);const label=Number.isFinite(t)&&t>0?money(t):'আগের হিসাব—মোট পুনরায় সংরক্ষণ করুন';return `<div class="history-item"><div class="meta"><b>ইংরেজি: ${x.dateEn||'তারিখ নেই'}</b><div class="muted">বাংলা: ${x.dateBn||'পুরোনো রেকর্ড'}<br>মূল্য ${money(x.value)} · ${bn(x.area)} শতক · মোট ${label}</div></div><div class="actions"><button class="smallbtn" onclick="viewHistory('${x.id}')">দেখুন</button><button class="smallbtn" onclick="deleteHistory('${x.id}')">মুছুন</button></div></div>`}).join(''):'এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।'}
 function bankCharge(n,s){return n<=s.bankLimit1?s.bankFee1:n<=s.bankLimit2?s.bankFee2:s.bankFee3}
 function calculate(){
+ formatNumberInput('value');
+ formatNumberInput('area');
  const s=getSettings(),v=num('value'),a=num('area');
  if(v<=0||a<=0){$('output').innerHTML='<div class="muted">সঠিক জমির মূল্য ও শতক লিখুন।</div>';return false}
  const municipal=$('municipal').checked;
