@@ -313,7 +313,7 @@ function calculate(){
  <div class="po-word-item"><div class="po-word-label">১. স্ট্যাম্প পে-অর্ডার</div><div class="po-word-amount">${bn(stamp)}/-</div><div class="po-word-text">${takaInWords(stamp)}</div></div>
  <div class="po-word-item"><div class="po-word-label">২. রেজিস্ট্রি পে-অর্ডার</div><div class="po-word-amount">${bn(reg)}/-</div><div class="po-word-text">${takaInWords(reg)}</div></div>
  <div class="po-word-item"><div class="po-word-label">৩. স্থানীয় কর পে-অর্ডার</div><div class="po-word-amount">${bn(local)}/-</div><div class="po-word-text">${takaInWords(local)}</div></div></div>`;
-html+=`<div class="sumrow"><span>মোট টাকা</span><strong>${money(poTotal)}</strong></div><div class="muted" style="font-size:13px;margin:-3px 0 9px 2px">কথায় লিখবেন: ${takaInWords(poTotal)}</div>`;
+html+=`<div class="sumrow"><span>পে-অর্ডারের মোট টাকা</span><strong>${money(poTotal)}</strong></div><div class="muted" style="font-size:13px;margin:-3px 0 9px 2px">কথায় লিখবেন: ${takaInWords(poTotal)}</div>`;
  html+=`<div class="sumrow"><span>${$('bankType').value} (+)</span><strong class="plus">${money(charges)}</strong></div>`;
  html+=`<div class="sumrow"><b>ব্যাংক চার্জসহ পে-অর্ডার মোট</b><strong>${money(withBank)}</strong></div>`;
  html+='<div class="section-title">এ-চালান উৎসকর</div>';
