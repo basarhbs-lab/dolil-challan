@@ -73,6 +73,34 @@ input[type=color]{height:44px;padding:4px}
 .note{background:#fff8e6;border:1px solid #f4dfaa;color:#79550b;border-radius:10px;padding:10px;font-size:12px;line-height:1.6}
 .footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 @media(max-width:390px){.content{padding:10px}.panel{padding:12px}.brand-title{font-size:20px}.calc-line{font-size:12px}.setting-grid,.color-grid{gap:7px}}
+
+/* মোবাইলের জন্য স্বাভাবিক পূর্ণ-প্রস্থ ও বড় টাচ-ফ্রেন্ডলি লেআউট */
+@media screen and (max-width:600px){
+  body{font-size:17px}
+  .app{width:100%;max-width:none;margin:0;min-height:100vh;min-height:100dvh}
+  .top{padding:24px 16px 20px;border-radius:0 0 20px 20px}
+  .brand-title{font-size:25px;line-height:1.4}
+  .owner{font-size:14px;margin-top:7px}
+  .tagline{font-size:13px}
+  .content{padding:12px}
+  .panel{padding:15px;border-radius:16px;margin-bottom:12px}
+  h2{font-size:20px;margin-bottom:14px}
+  h3{font-size:17px}
+  .navgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .navcard{min-height:112px;padding:13px;font-size:17px;border-radius:13px;line-height:1.4}
+  .navcard span{font-size:13px;line-height:1.4}
+  .navicon{font-size:25px;margin-bottom:6px}
+  label{font-size:16px}
+  input,select{font-size:18px;padding:13px}
+  .btn{font-size:16px;padding:13px}
+  .smallbtn{font-size:14px;padding:9px 10px}
+  .muted,.note{font-size:13px}
+  .footer{font-size:12px}
+}
+@media screen and (max-width:360px){
+  .navgrid{grid-template-columns:1fr}
+  .navcard{min-height:88px}
+}
 </style>
 </head>
 <body>
