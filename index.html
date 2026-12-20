@@ -49,6 +49,14 @@ input[type=color]{height:44px;padding:4px}
 .result-head strong{display:block;color:var(--heading);font-size:17px}
 .result-meta{font-size:12px;color:var(--muted);margin-top:5px}
 .section-title{font-weight:850;color:var(--heading);margin:12px 0 5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.po-words{background:#f4f8ff;border:1px solid #cbdcf3;border-radius:13px;padding:12px;margin:12px 0}
+.po-words h3{margin:0 0 9px;font-size:16px;color:var(--heading)}
+.po-word-item{padding:9px 0;border-top:1px solid #dce7f5}
+.po-word-item:first-of-type{border-top:0}
+.po-word-label{font-size:13px;color:var(--muted);font-weight:750}
+.po-word-amount{font-size:22px;font-weight:900;color:var(--heading);margin:2px 0}
+.po-word-text{font-size:16px;line-height:1.6;font-weight:750;color:var(--bodytext)}
+@media screen and (max-width:600px){.po-words{padding:14px}.po-word-amount{font-size:24px}.po-word-text{font-size:17px}}
 .calc-line{font-size:13px;line-height:1.7;padding:5px 0;border-bottom:1px dotted var(--border);overflow-wrap:anywhere}
 .calc-line .amount{font-weight:850;color:var(--amount);white-space:nowrap}.calc-line.less .amount{color:var(--minus)}.calc-line.more .amount{color:var(--plus)}
 .plus{color:var(--plus)!important;font-weight:850}
@@ -218,7 +226,27 @@ function getColors(){return readStore(COLORS_KEY,DEFAULT_COLORS)}
 function showPage(id){['dashboard','calculator','historyPage','settingsPage','colorsPage','demoPage','aboutPage'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='historyPage')renderHistory();window.scrollTo({top:0,behavior:'smooth'})}
 function dateLabels(d=new Date()){const en=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'long',year:'numeric'}).format(d);let bn;try{bn=new Intl.DateTimeFormat('bn-BD-u-ca-beng',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){bn=new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric'}).format(d)}return {en,bn}}
 const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
+
 const money=n=>'= '+bn(n)+'/-';
+function banglaNumberWords(input){
+ const ones=['','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+ const n=Math.floor(Math.abs(Number(input)||0));
+ if(n===0)return 'শূন্য';
+ if(n<100)return ones[n];
+ const parts=[];
+ const units=[[10000000,'কোটি'],[100000,'লাখ'],[1000,'হাজার'],[100,'শত']];
+ let rest=n;
+ for(const [size,name] of units){if(rest>=size){const q=Math.floor(rest/size);parts.push(banglaNumberWords(q)+' '+name);rest%=size;}}
+ if(rest)parts.push(banglaNumberWords(rest));
+ return parts.join(' ');
+}
+function takaInWords(value){
+ const fixed=(Math.round((Number(value)||0)*100)/100).toFixed(2).split('.');
+ const taka=Number(fixed[0]),paisa=Number(fixed[1]);
+ let out=banglaNumberWords(taka)+' টাকা';
+ if(paisa)out+=' '+banglaNumberWords(paisa)+' পয়সা';
+ return out+' মাত্র';
+}
 
 // বাংলা ও ইংরেজি—দুই ধরনের সংখ্যা গ্রহণ করে সবসময় বাংলা কমাসহ দেখাবে।
 function englishDigits(value){
@@ -281,7 +309,11 @@ function calculate(){
  html+=`<div class="calc-line">স্ট্যাম্প চার্জ: (${bn(v)} × ${bn(s.stamp)}% = ${bn(v*s.stamp/100)} <span class="minus">− ${bn(s.stampMinus)}</span> = <span class="amount">${money(stamp)}</span>)</div>`;
  html+=`<div class="calc-line">রেজিস্ট্রি ফি: (${bn(v)} × ${bn(s.reg)}% = ${bn(v*s.reg/100)} <span class="plus">+ ${bn(s.regPlus)}</span> = <span class="amount">${money(reg)}</span>)</div>`;
  html+=`<div class="calc-line">স্থানীয় কর: (${bn(v)} × ${bn(s.local)}% = <span class="amount">${money(local)}</span>)</div>`;
- html+=`<div class="sumrow"><span>পে-অর্ডার মূল টাকা</span><strong>${money(poTotal)}</strong></div>`;
+ html+=`<div class="po-words"><h3>পে-অর্ডার ফরমে লেখার জন্য — অঙ্ক ও কথায়</h3>
+ <div class="po-word-item"><div class="po-word-label">১. স্ট্যাম্প পে-অর্ডার</div><div class="po-word-amount">${bn(stamp)}/-</div><div class="po-word-text">${takaInWords(stamp)}</div></div>
+ <div class="po-word-item"><div class="po-word-label">২. রেজিস্ট্রি পে-অর্ডার</div><div class="po-word-amount">${bn(reg)}/-</div><div class="po-word-text">${takaInWords(reg)}</div></div>
+ <div class="po-word-item"><div class="po-word-label">৩. স্থানীয় কর পে-অর্ডার</div><div class="po-word-amount">${bn(local)}/-</div><div class="po-word-text">${takaInWords(local)}</div></div></div>`;
+html+=`<div class="sumrow"><span>পে-অর্ডার মূল টাকা</span><strong>${money(poTotal)}</strong></div>`;
  html+=`<div class="sumrow"><span>${$('bankType').value} (+)</span><strong class="plus">${money(charges)}</strong></div>`;
  html+=`<div class="sumrow"><b>ব্যাংক চার্জসহ পে-অর্ডার মোট</b><strong>${money(withBank)}</strong></div>`;
  html+='<div class="section-title">এ-চালান উৎসকর</div>';
