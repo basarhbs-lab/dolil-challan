@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#164987">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>দলিল চালানের হিসাব</title>
@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--bodytext);font-family:system-ui,'Noto Sans Bengali',sans-serif;font-size:14px}
 button,input,select{font:inherit}
-.app{display:block;width:100%;max-width:none;min-width:100%;margin:0;min-height:100vh;min-height:100dvh;padding-bottom:24px}
+.app{width:100%;max-width:720px;margin:0 auto;min-height:100vh;padding-bottom:24px}
 .top{background:linear-gradient(135deg,#123b78,#2474c6);color:#fff;padding:22px 16px 18px;border-radius:0 0 24px 24px;box-shadow:var(--shadow)}
 .brand-title{text-align:center;font-size:22px;font-weight:850;letter-spacing:.1px}
 .owner{text-align:center;color:var(--gold);font-size:13px;font-weight:750;margin-top:5px;text-shadow:0 1px 8px #0004}
@@ -73,37 +73,6 @@ input[type=color]{height:44px;padding:4px}
 .note{background:#fff8e6;border:1px solid #f4dfaa;color:#79550b;border-radius:10px;padding:10px;font-size:12px;line-height:1.6}
 .footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 @media(max-width:390px){.content{padding:10px}.panel{padding:12px}.brand-title{font-size:20px}.calc-line{font-size:12px}.setting-grid,.color-grid{gap:7px}}
-/* বড় মোবাইল অ্যাপ লেআউট */
-@media(max-width:800px){
- body{font-size:18px}
- .top{padding:30px 18px 24px;border-radius:0 0 28px 28px}
- .brand-title{font-size:30px;line-height:1.35}
- .owner{font-size:16px;margin-top:9px}
- .tagline{font-size:15px;margin-top:9px}
- .content{padding:16px}
- .panel{padding:18px;border-radius:20px;margin-bottom:16px}
- h2{font-size:23px;margin-bottom:16px}
- h3{font-size:19px}
- .navgrid{gap:14px}
- .navcard{min-height:132px;padding:18px;border-radius:18px;font-size:19px;line-height:1.45}
- .navcard span{font-size:15px;line-height:1.45}
- .navicon{font-size:30px;margin-bottom:8px}
- label{font-size:17px;margin:12px 0 7px}
- input,select{font-size:19px;padding:15px;border-radius:13px}
- .btn{font-size:17px;padding:15px 16px;border-radius:13px}
- .smallbtn{font-size:15px;padding:10px 12px}
- .muted,.note{font-size:14px}
- .footer{font-size:13px}
-}
-@media(max-width:390px){
- .content{padding:12px}
- .panel{padding:15px}
- .brand-title{font-size:27px}
- .navcard{min-height:120px;padding:14px;font-size:17px}
- .navcard span{font-size:14px}
- .grid{gap:8px}
-}
-@media print{body{background:#fff}.top,.navgrid,.entry,.no-print,.footer{display:none!important}.app{max-width:none}.content{padding:0}.panel{box-shadow:none;border:0;padding:0}.calc-line{font-size:12px}}
 </style>
 </head>
 <body>
