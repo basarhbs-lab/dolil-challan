@@ -58,7 +58,7 @@ input[type=color]{height:44px;padding:4px}
 .po-word-text{font-size:16px;line-height:1.6;font-weight:750;color:var(--bodytext)}
 @media screen and (max-width:600px){.po-words{padding:14px}.po-word-amount{font-size:24px}.po-word-text{font-size:17px}}
 .calc-line{font-size:13px;line-height:1.7;padding:5px 0;border-bottom:1px dotted var(--border);overflow-wrap:anywhere}
-.source-tax-line{font-size:16px;line-height:1.85;padding:8px 0}.source-tax-line .amount{font-size:19px;font-weight:900}
+.source-tax-line .accepted-source-amount{font-size:25px;font-weight:950;display:inline-block;line-height:1.5}
 .calc-line .amount{font-size:16px;font-weight:900;color:var(--amount);white-space:nowrap}.calc-line.less .amount{color:var(--minus)}.calc-line.more .amount{color:var(--plus)}
 .plus{color:var(--plus)!important;font-weight:850}
 .minus{color:var(--minus)!important;font-weight:850}
@@ -335,7 +335,7 @@ html+=`<div class="sumrow"><span>পে-অর্ডারের মোট ট�
  html+=`<div class="calc-line source-tax-line ${srcArea<srcValue?'less':(srcArea>srcValue?'more':'')}">জমির পরিমাণ থেকে ${bn(perDecimal)} (${bn(a)} × ${bn(perDecimal)}) = <span class="amount">${money(srcArea)}</span> ${srcArea<srcValue?'<span class="less">↓ কম</span>':(srcArea>srcValue?'<span class="more">↑ বেশি</span>':'')}</div>`;
  const low=srcValue===srcArea?'দুটি সমান':(srcValue>srcArea?'জমির পরিমাণ থেকে কম':'জমির মূল্য থেকে কম');
  html+=`<div class="calc-line ${srcValue===srcArea?'accepted':(srcValue>srcArea?'less':'more')}">${srcValue===srcArea?'সমান':(srcValue>srcArea?'জমির পরিমাণের হিসাব কম':'জমির মূল্যের হিসাব কম')} ${srcValue===srcArea?'': '↓'}</div>`;
- html+=`<div class="calc-line source-tax-line accepted">✓ গৃহীত: ${basis}<br><span class="amount accepted">${money(source)}</span></div>`;
+ html+=`<div class="calc-line accepted">✓ গৃহীত: ${basis}<br><span class="amount accepted accepted-source-amount">${money(source)}</span></div>`;
  html+=`<div class="totalbox"><div class="label">সর্বমোট খরচ</div><div class="value">${money(grand)}</div></div>`;
  html+=`<div class="muted" style="margin-top:8px">ব্যাংক কমিশন: প্রতিটি আলাদা পে-অর্ডারে প্রযোজ্য স্ল্যাব অনুযায়ী হিসাব করা হয়েছে।</div>`;
  html+='<div class="btnrow no-print"><button class="btn secondary" onclick="window.print()">প্রিন্ট / PDF</button><button class="btn secondary" onclick="copyResult()">হিসাব কপি</button></div>';
