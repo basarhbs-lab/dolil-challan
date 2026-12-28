@@ -58,7 +58,7 @@ input[type=color]{height:44px;padding:4px}
 .po-word-text{font-size:16px;line-height:1.6;font-weight:750;color:var(--bodytext)}
 @media screen and (max-width:600px){.po-words{padding:14px}.po-word-amount{font-size:24px}.po-word-text{font-size:17px}}
 .calc-line{font-size:13px;line-height:1.7;padding:5px 0;border-bottom:1px dotted var(--border);overflow-wrap:anywhere}
-.calc-line .amount{font-weight:850;color:var(--amount);white-space:nowrap}.calc-line.less .amount{color:var(--minus)}.calc-line.more .amount{color:var(--plus)}
+.calc-line .amount{font-size:16px;font-weight:900;color:var(--amount);white-space:nowrap}.calc-line.less .amount{color:var(--minus)}.calc-line.more .amount{color:var(--plus)}
 .plus{color:var(--plus)!important;font-weight:850}
 .minus{color:var(--minus)!important;font-weight:850}
 .accepted{color:var(--accepted)!important;font-weight:850}
@@ -248,7 +248,7 @@ function takaInWords(value){
  return out+' মাত্র';
 }
 
-// বাংলা ও ইংরেজি—দুই ধরনের সংখ্যা গ্রহণ করে সবসময় বাংলা কমাসহ দেখাবে।
+// বাংলা ও ইংরেজি সংখ্যা গ্রহণ করে ভারতীয় পদ্ধতিতে কমাসহ দেখাবে।
 function englishDigits(value){
   return String(value)
     .replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)))
@@ -257,28 +257,41 @@ function englishDigits(value){
 }
 const num=id=>Number(englishDigits($(id).value))||0;
 
-// টাইপ বা পেস্ট করার সঙ্গে সঙ্গেই বাংলা অঙ্ক ও হাজারের কমা।
+function indianGrouping(integer){
+  if(integer.length<=3) return integer;
+  const lastThree=integer.slice(-3);
+  const leading=integer.slice(0,-3);
+  return leading.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+lastThree;
+}
+
+// টাইপ/পেস্টের সময় কমা বসালেও কার্সর ও দশমিকের অবস্থান ঠিক রাখে।
 function formatNumberInput(id, keepCaret=false){
   const el=$(id), before=el.value;
   const pos=el.selectionStart ?? before.length;
-  const digitsBefore=(before.slice(0,pos).match(/[0-9০-৯]/g)||[]).length;
+  const left=before.slice(0,pos);
+  const digitsBefore=(left.match(/[0-9০-৯]/g)||[]).length;
+  const decimalBefore=left.includes('.');
   let raw=englishDigits(before);
   if(!raw){el.value='';return;}
   const firstDot=raw.indexOf('.');
   if(firstDot>=0) raw=raw.slice(0,firstDot+1)+raw.slice(firstDot+1).replace(/\./g,'');
-  let parts=raw.split('.');
+  const parts=raw.split('.');
   let integer=parts[0].replace(/^0+(?=\d)/,'');
   if(!integer) integer='0';
-  integer=integer.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  integer=indianGrouping(integer);
   let formatted=integer+(parts.length>1?'.'+parts[1]:'');
   formatted=formatted.replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
   el.value=formatted;
   if(keepCaret && typeof el.setSelectionRange==='function'){
-    if(digitsBefore===0){el.setSelectionRange(0,0);return;}
-    let seen=0,newPos=formatted.length;
-    for(let i=0;i<formatted.length;i++){
-      if(/[০-৯]/.test(formatted[i])) seen++;
-      if(seen===digitsBefore){newPos=i+1;break;}
+    let seenDigits=0,seenDecimal=false,newPos=0;
+    if(digitsBefore===0&&!decimalBefore){newPos=0;}
+    else {
+      for(let i=0;i<formatted.length;i++){
+        if(/[০-৯]/.test(formatted[i])) seenDigits++;
+        if(formatted[i]==='.') seenDecimal=true;
+        newPos=i+1;
+        if(seenDigits===digitsBefore && seenDecimal===decimalBefore) break;
+      }
     }
     el.setSelectionRange(newPos,newPos);
   }
