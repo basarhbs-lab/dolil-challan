@@ -320,7 +320,7 @@ function calculate(){
  const poTotal=po.reduce((x,y)=>x+y,0);
  const charges=po.reduce((x,y)=>x+bankCharge(y,s),0),withBank=poTotal+charges;
  const srcValue=v*s.source/100,perDecimal=municipal?s.municipalArea:s.normalArea,srcArea=a*perDecimal;
- const source=Math.max(srcValue,srcArea),basis=srcValue>srcArea?'মূল্য থেকে':'জমি থেকে';
+ const source=Math.max(srcValue,srcArea),basis=srcValue>srcArea?'জমির মূল্য থেকে':'জমির শতক থেকে';
  const grand=withBank+source;window.lastGrandTotal=grand;
  const dates=dateLabels();
  let html=`<div class="result-head"><strong>দলিল চালানের হিসাব</strong><div class="result-meta">ইংরেজি তারিখ: ${dates.en} &nbsp; | &nbsp; বাংলা তারিখ: ${dates.bn}<br>জমির মূল্য: ${money(v)} &nbsp; | &nbsp; জমি: ${bn(a)} শতক${municipal?' | পৌরসভার জমি':' | সাধারণ জমি'}</div></div>`;
@@ -337,7 +337,7 @@ html+=`<div class="sumrow"><span>পে-অর্ডারের মোট ট�
  html+=`<div class="sumrow"><b>ব্যাংক চার্জসহ পে-অর্ডার মোট</b><strong>${money(withBank)}</strong></div>`;
  html+='<div class="section-title">এ-চালান উৎসকর</div>';
  html+=`<div class="calc-line source-tax-line ${srcValue>srcArea?'highlight-tax-line ':''}${srcValue<srcArea?'less':(srcValue>srcArea?'more':'')}">জমির মূল্য থেকে ${bn(s.source)}% (${bn(v)} × ${bn(s.source)}%) = <span class="amount">${money(srcValue)}</span> ${srcValue<srcArea?'<span class="less">↓ কম</span>':(srcValue>srcArea?'<span class="more">↑ বেশি</span>':'')}</div>`;
- html+=`<div class="calc-line source-tax-line ${srcArea>srcValue?'highlight-tax-line ':''}${srcArea<srcValue?'less':(srcArea>srcValue?'more':'')}">জমির পরিমাণ থেকে ${bn(perDecimal)} (${bn(a)} × ${bn(perDecimal)}) = <span class="amount">${money(srcArea)}</span> ${srcArea<srcValue?'<span class="less">↓ কম</span>':(srcArea>srcValue?'<span class="more">↑ বেশি</span>':'')}</div>`;
+ html+=`<div class="calc-line source-tax-line ${srcArea>srcValue?'highlight-tax-line ':''}${srcArea<srcValue?'less':(srcArea>srcValue?'more':'')}">জমির শতক থেকে ${bn(perDecimal)} (${bn(a)} × ${bn(perDecimal)}) = <span class="amount">${money(srcArea)}</span> ${srcArea<srcValue?'<span class="less">↓ কম</span>':(srcArea>srcValue?'<span class="more">↑ বেশি</span>':'')}</div>`;
  const low=srcValue===srcArea?'দুটি সমান':(srcValue>srcArea?'জমির পরিমাণ থেকে কম':'জমির মূল্য থেকে কম');
  html+=`<div class="calc-line ${srcValue===srcArea?'accepted':(srcValue>srcArea?'less':'more')}">${srcValue===srcArea?'সমান':(srcValue>srcArea?'জমির পরিমাণের হিসাব কম':'জমির মূল্যের হিসাব কম')} ${srcValue===srcArea?'': '↓'}</div>`;
  html+=`<div class="calc-line accepted accepted-source-line">✓ গৃহীত: ${basis}<br><span class="amount accepted accepted-source-amount">${money(source)}</span></div>`;
